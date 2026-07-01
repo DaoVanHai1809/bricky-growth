@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bricky — Growth Model & Retention Metrics</title>
+<style>
+:root{--bg:#0f1419;--panel:#161d26;--panel2:#1c2530;--line:#2a3543;--ink:#e8edf2;
+ --muted:#8b97a6;--faint:#5b6675;--good:#34d399;--amber:#fbbf24;--orange:#fb923c;--red:#ef4444;--blue:#3b82f6;--chip:#222c38}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding:30px 22px 80px}
+h1{font-size:25px;margin:0 0 4px;letter-spacing:-.3px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;
+ background:rgba(59,130,246,.2);color:#93c5fd;letter-spacing:.04em;vertical-align:middle;margin-left:8px}
+p.sub{color:var(--muted);margin:6px 0 22px;max-width:780px}
+h2{font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:38px 0 14px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:760px){.cards{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card b{display:block;font-size:14px;margin-bottom:5px}
+.card span{color:var(--muted);font-size:13.5px}
+.card .n{color:var(--good);font-weight:800;margin-right:6px}
+.north{background:linear-gradient(180deg,#15211b,#161d26);border:1px solid #20382c;border-radius:16px;padding:22px 24px}
+.north .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--good)}
+.north h3{margin:4px 0 8px;font-size:26px;letter-spacing:-.4px}
+.north .def{font-size:15px;color:var(--ink)}
+.north .formula{margin-top:14px;background:#0c1410;border:1px solid #20382c;border-radius:10px;padding:12px 14px;
+ font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;color:#cfe8df;overflow-x:auto}
+.note{margin-top:12px;color:var(--muted);font-size:13px}
+.note b{color:var(--amber)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--faint);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+td code,.mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#cfe8df;
+ background:var(--chip);padding:1px 6px;border-radius:5px}
+.star{color:var(--good);font-weight:800}
+.owner{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.diagram{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.statedefs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media(max-width:760px){.statedefs{grid-template-columns:1fr}}
+.sd{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.sd .pip{width:11px;height:11px;border-radius:3px;margin-top:4px;flex:none}
+.sd b{font-size:13px}.sd span{display:block;color:var(--muted);font-size:12.5px}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;overflow-x:auto}
+.ex .res{margin-top:12px;font-size:13.5px;color:var(--good)}
+.ladder{display:grid;grid-template-columns:1fr;gap:10px}
+.rung{display:grid;grid-template-columns:42px 1fr;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.rung .lv{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#06281d}
+.rung b{font-size:14px}.rung span{display:block;color:var(--muted);font-size:12.5px}
+.rung .map{font-size:11.5px;color:var(--good);margin-top:3px}
+ol.proc{padding-left:20px;margin:6px 0 0}
+ol.proc li{margin:8px 0;font-size:13.5px}
+ol.proc li b{color:var(--ink)}
+footer{margin-top:42px;color:var(--faint);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
+footer a{color:var(--muted)}
+</style></head>
+<body><div class="wrap">
+
+<h1>Bricky — Growth Model &amp; Retention Metrics <span class="tag">PRODUCTIVITY · DAILY HABIT</span></h1>
+<p class="sub">Áp khung Growth Model của Duolingo (app cùng ngành, cùng nhịp dùng hằng ngày) cho Bricky:
+mổ DAU thành các trạng thái đo được, chọn một North Star, và đo lường bằng tỉ lệ chuyển đổi giữa các nhóm.</p>
+
+<!-- PRINCIPLES -->
+<h2>Nguyên tắc nền (từ Duolingo)</h2>
+<div class="cards">
+  <div class="card"><b><span class="n">1</span>Đừng target DAU — mổ nó ra</b><span>DAU là topline mơ hồ. Phân rã thành các transition rate cụ thể mà từng team có thể tác động trực tiếp.</span></div>
+  <div class="card"><b><span class="n">2</span>Một team — một North Star, chọn bằng simulation</b><span>Chạy sensitivity: kéo từng rate +2%/tháng, xem rate nào đẩy DAU mạnh nhất. Duolingo tìm ra CURR (gấp ~5× metric thứ hai).</span></div>
+  <div class="card"><b><span class="n">3</span>Đo bằng state machine MECE</b><span>Mỗi user mỗi ngày rơi đúng 1 trong 7 ô. Phép cộng chính xác tuyệt đối → đo transition rất sạch.</span></div>
+  <div class="card"><b><span class="n">4</span>Resurrection là công dân hạng nhất</b><span>Tách riêng nhóm hồi sinh để nhìn thấy &amp; cải thiện — nguồn của đường cong "smile".</span></div>
+</div>
+
+<!-- NORTH STAR -->
+<h2>North Star của Bricky</h2>
+<div class="north">
+  <div class="lab">North Star — Retention team sở hữu</div>
+  <h3>CURR — Current User Retention Rate</h3>
+  <div class="def">Xác suất một user thuộc <b>core (Current)</b> hôm qua còn quay lại hoạt động hôm nay. Nói cách khác:
+  <b>1 − CURR = tỷ lệ churn hằng ngày của nhóm user tốt nhất.</b></div>
+  <div class="formula">CURR = (số Current user của ngày t−1 còn active ở ngày t) ÷ (số Current user ngày t−1)</div>
+  <div class="note"><b>Lưu ý trung thực:</b> con số "CURR gấp 5×" là kết quả simulation của <i>Duolingo</i>, không phải của Bricky.
+  Bricky phải tự chạy sensitivity trên dữ liệu của mình để xác nhận CURR (hay NURR) mới là đòn bẩy lớn nhất. Bricky là daily-habit nên cấu trúc map gần 1:1 với Duolingo.</div>
+</div>
+
+<!-- STATE MACHINE -->
+<h2>State machine — 7 trạng thái (cách ĐO)</h2>
+<div class="diagram">
+<svg viewBox="0 0 820 380" width="100%" role="img" aria-label="Bricky growth model state machine">
+  <defs>
+    <marker id="ag" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#34d399"/></marker>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#ef4444"/></marker>
+    <marker id="agy" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#8b97a6"/></marker>
+  </defs>
+  <!-- zone labels -->
+  <text x="40" y="26" fill="#fb923c" font-size="12" font-weight="700">INACTIVE</text>
+  <rect x="500" y="14" width="306" height="350" rx="14" fill="rgba(52,211,153,.05)" stroke="#20382c"/>
+  <text x="516" y="34" fill="#34d399" font-size="12" font-weight="700">ACTIVE  =  DAU</text>
+
+  <!-- inactive boxes -->
+  <g font-size="12" fill="#e8edf2">
+    <rect x="250" y="120" width="150" height="44" rx="9" fill="#1c2530" stroke="#fbbf24"/><text x="262" y="147">At-risk WAU</text>
+    <rect x="130" y="205" width="150" height="44" rx="9" fill="#1c2530" stroke="#fb923c"/><text x="142" y="232">At-risk MAU</text>
+    <rect x="20"  y="290" width="150" height="44" rx="9" fill="#1c2530" stroke="#ef4444"/><text x="32"  y="317">Dormant</text>
+  </g>
+  <!-- active boxes -->
+  <g font-size="12" fill="#e8edf2">
+    <rect x="516" y="60"  width="120" height="40" rx="9" fill="#13241c" stroke="#34d399"/><text x="528" y="85">New</text>
+    <rect x="516" y="150" width="120" height="40" rx="9" fill="#13241c" stroke="#34d399"/><text x="528" y="175">Reactivated</text>
+    <rect x="516" y="240" width="120" height="40" rx="9" fill="#13241c" stroke="#34d399"/><text x="528" y="265">Resurrected</text>
+    <rect x="672" y="135" width="120" height="70" rx="10" fill="#16301f" stroke="#34d399" stroke-width="2"/>
+    <text x="700" y="166" font-weight="700">Current</text><text x="690" y="186" font-size="10.5" fill="#8b97a6">(core)</text>
+  </g>
+
+  <!-- CURR self loop on Current -->
+  <path d="M732,135 C740,100 800,108 792,150" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="748" y="104" fill="#34d399" font-size="11.5" font-weight="700">CURR ★</text>
+
+  <!-- entry arrows New/Reactivated/Resurrected -> Current -->
+  <path d="M636,82 L672,150" fill="none" stroke="#8b97a6" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#agy)"/>
+  <text x="640" y="118" fill="#8b97a6" font-size="10.5">NURR</text>
+  <path d="M636,170 L672,170" fill="none" stroke="#8b97a6" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#agy)"/>
+  <text x="640" y="162" fill="#8b97a6" font-size="10.5">RURR</text>
+  <path d="M636,258 L672,192" fill="none" stroke="#8b97a6" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#agy)"/>
+  <text x="640" y="240" fill="#8b97a6" font-size="10.5">SURR</text>
+
+  <!-- churn: Current -> At-risk WAU -->
+  <path d="M672,175 C520,205 460,160 402,150" fill="none" stroke="#ef4444" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="470" y="205" fill="#ef4444" font-size="11">1 − CURR (rời core)</text>
+
+  <!-- decay WAU->MAU->Dormant -->
+  <path d="M300,164 L240,205" fill="none" stroke="#8b97a6" stroke-width="1.6" marker-end="url(#agy)"/>
+  <path d="M180,249 L120,290" fill="none" stroke="#8b97a6" stroke-width="1.6" marker-end="url(#agy)"/>
+  <text x="300" y="278" fill="#5b6675" font-size="10">nguội dần</text>
+
+  <!-- reactivation: At-risk MAU -> Reactivated -->
+  <path d="M280,212 C420,205 470,180 516,172" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="330" y="200" fill="#34d399" font-size="11">reactivation rate</text>
+
+  <!-- resurrection: Dormant -> Resurrected -->
+  <path d="M170,308 C420,300 470,270 516,262" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="250" y="332" fill="#34d399" font-size="11">resurrection rate  ← động cơ "smile"</text>
+</svg>
+</div>
+<div class="statedefs">
+  <div class="sd"><span class="pip" style="background:#34d399"></span><div><b>New</b><span>Ngày engagement đầu tiên trong đời.</span></div></div>
+  <div class="sd"><span class="pip" style="background:#34d399"></span><div><b>Current (core)</b><span>Active hôm nay VÀ ≥1 lần khác trong 6 ngày trước.</span></div></div>
+  <div class="sd"><span class="pip" style="background:#34d399"></span><div><b>Reactivated</b><span>Active lại sau khi vắng 7–29 ngày.</span></div></div>
+  <div class="sd"><span class="pip" style="background:#34d399"></span><div><b>Resurrected</b><span>Active lại sau khi vắng 30+ ngày.</span></div></div>
+  <div class="sd"><span class="pip" style="background:#fbbf24"></span><div><b>At-risk WAU</b><span>Không vào hôm nay, nhưng có vào ≥1 trong 6 ngày trước.</span></div></div>
+  <div class="sd"><span class="pip" style="background:#fb923c"></span><div><b>At-risk MAU</b><span>7 ngày qua không vào, nhưng có vào trong 23 ngày trước đó.</span></div></div>
+  <div class="sd"><span class="pip" style="background:#ef4444"></span><div><b>Dormant</b><span>Bất hoạt 31+ ngày.</span></div></div>
+  <div class="sd"><span class="pip" style="background:#3b82f6"></span><div><b>"Active day" cho Bricky</b><span>= hoàn thành ≥1 hành động học/ôn trong ngày (1 câu cloze hoặc 1 review). Có thể siết thành "đạt daily goal" nếu muốn chuẩn cao hơn.</span></div></div>
+</div>
+
+<!-- FORMULAS -->
+<h2>Cách tính từng chỉ số &amp; tỉ lệ chuyển đổi</h2>
+<table>
+  <tr><th>Chỉ số</th><th>Nhóm sở hữu</th><th>Công thức</th><th>Ý nghĩa cho Bricky</th></tr>
+  <tr><td><b>DAU</b><sub>t</sub></td><td>—</td>
+    <td><code>New_t + Current_t + Reactivated_t + Resurrected_t</code></td>
+    <td>Tổng user active hôm nay (4 ô active cộng lại).</td></tr>
+  <tr><td><b>Current</b><sub>t</sub> <span style="color:var(--faint)">(cascade)</span></td><td>—</td>
+    <td><code>CURR·Current_{t−1} + NURR·New_{t−1} + RURR·React_{t−1} + SURR·Resurr_{t−1}</code></td>
+    <td>Core hôm nay = phần giữ lại được từ <i>mọi</i> nhóm active hôm qua.</td></tr>
+  <tr><td><span class="star">CURR ★</span></td>
+    <td><span class="owner" style="background:rgba(52,211,153,.18);color:#86efac">Retention</span></td>
+    <td><code>(Current_{t−1} còn active hôm nay) / Current_{t−1}</code></td>
+    <td><b>North Star.</b> % core không rời. <code>1−CURR</code> = daily churn core.</td></tr>
+  <tr><td>NURR</td><td><span class="owner" style="background:rgba(59,130,246,.18);color:#93c5fd">Activation</span></td>
+    <td><code>(New_{t−1} còn active hôm nay) / New_{t−1}</code></td>
+    <td>Tân binh có quay lại ngày 2 → chính là <b>L1 "ôn tập đầu"</b> trong ladder Bricky.</td></tr>
+  <tr><td>RURR</td><td><span class="owner" style="background:rgba(251,191,36,.18);color:#fcd34d">Reactivation</span></td>
+    <td><code>(React_{t−1} còn active hôm nay) / React_{t−1}</code></td>
+    <td>Người vừa kéo lại (vắng 7–29d) có dính lại không.</td></tr>
+  <tr><td>SURR</td><td><span class="owner" style="background:rgba(251,146,60,.18);color:#fdba74">Resurrection</span></td>
+    <td><code>(Resurr_{t−1} còn active hôm nay) / Resurr_{t−1}</code></td>
+    <td>Người hồi sinh (vắng 30d+) có dính lại không.</td></tr>
+  <tr><td>Reactivation rate</td><td><span class="owner" style="background:rgba(251,191,36,.18);color:#fcd34d">Reactivation</span></td>
+    <td><code>Reactivated_t / AtRiskMAU_{t−1}</code></td>
+    <td>% nhóm nguội 7–29d được kéo trở lại trong ngày.</td></tr>
+  <tr><td>Resurrection rate</td><td><span class="owner" style="background:rgba(251,146,60,.18);color:#fdba74">Resurrection</span></td>
+    <td><code>Resurrected_t / Dormant_{t−1}</code></td>
+    <td>% nhóm chết 30d+ sống lại — <b>động cơ "smile"</b>.</td></tr>
+  <tr><td>Churn ra khỏi core</td><td><span class="owner" style="background:rgba(239,68,68,.16);color:#fca5a5">Retention</span></td>
+    <td><code>1 − CURR</code></td>
+    <td>Tốc độ rò của core ra At-risk WAU mỗi ngày.</td></tr>
+</table>
+
+<!-- WORKED EXAMPLE -->
+<h2>Ví dụ tính cụ thể (số minh hoạ cho 1 ngày)</h2>
+<div class="ex">
+<table>
+  <tr><th>Nhóm (ngày t−1)</th><th>Số lượng</th><th>Rate áp dụng</th><th>Đóng góp vào Current_t</th></tr>
+  <tr><td>Current</td><td class="mono">10,000</td><td>CURR = <b>75%</b></td><td class="mono">7,500</td></tr>
+  <tr><td>New</td><td class="mono">800</td><td>NURR = 45%</td><td class="mono">360</td></tr>
+  <tr><td>Reactivated</td><td class="mono">300</td><td>RURR = 60%</td><td class="mono">180</td></tr>
+  <tr><td>Resurrected</td><td class="mono">150</td><td>SURR = 50%</td><td class="mono">75</td></tr>
+  <tr><td colspan="3"><b>→ Current_t</b> (cascade)</td><td class="mono"><b>8,115</b></td></tr>
+  <tr><td>At-risk MAU</td><td class="mono">6,000</td><td>reactivation = 3.0%</td><td class="mono">Reactivated_t = 180</td></tr>
+  <tr><td>Dormant</td><td class="mono">50,000</td><td>resurrection = 0.3%</td><td class="mono">Resurrected_t = 150</td></tr>
+  <tr><td>New_t (cài mới hôm nay)</td><td class="mono">800</td><td>—</td><td class="mono">New_t = 800</td></tr>
+</table>
+<div class="res mono">DAU_t = 800 (New) + 8,115 (Current) + 180 (Reactivated) + 150 (Resurrected) = <b>9,245</b></div>
+<div class="note">Đẩy CURR từ 75% → 77% (giữ nguyên mọi rate khác): Current_t = 0.77·10,000 + 615 = 8,315 →
+DAU_t = <b>9,445</b> (+2.2% <i>chỉ trong 1 ngày</i>). Đòn bẩy thật nằm ở chỗ <b>nó tự nhân lên</b>: core lớn hơn hôm nay lại
+được giữ lại bởi CURR vào ngày mai → tích luỹ qua từng ngày, nên lift dài hạn lớn hơn nhiều con số 2.2% một ngày.</div>
+</div>
+
+<!-- LADDER MAP -->
+<h2>Nối với Activation Ladder của Bricky</h2>
+<div class="ladder">
+  <div class="rung"><div class="lv" style="background:#93c5fd">L0</div><div><b>Xong 30 câu (daily limit)</b><span>ngày active đầu tiên</span><div class="map">→ vào ô New · mẫu số của NURR</div></div></div>
+  <div class="rung"><div class="lv" style="background:#fbbf24">L1</div><div><b>Ôn tập lần đầu (câu tiến bộ)</b><span>quay lại ngày 2+ = New được giữ lại</span><div class="map">→ chính là NURR (leading indicator của retention)</div></div></div>
+  <div class="rung"><div class="lv" style="background:#34d399">L2</div><div><b>BYOC — mang nội dung riêng vào</b><span>power user, tăng giá trị nhận được</span><div class="map">→ kéo CURR lên + giảm churn ra At-risk</div></div></div>
+</div>
+<div class="note" style="margin-top:12px"><b>Động cơ resurrection sẵn có của Bricky:</b> SRS làm các câu/từ "đến hạn ôn" → lý do tự nhiên để kéo Dormant/At-risk quay lại
+(<i>"40 từ sắp quên — ôn ngay"</i>) + streak (sợ mất chuỗi). Đây là lợi thế cấu trúc để Bricky đạt đường cong smile.</div>
+
+<!-- PROCESS -->
+<h2>Quy trình đặt &amp; vận hành mục tiêu</h2>
+<ol class="proc">
+  <li><b>Instrument 7 ô MECE trước.</b> Phân loại mọi user mỗi ngày vào đúng 1 trạng thái — nền tảng để mọi rate đo được.</li>
+  <li><b>Chạy sensitivity simulation của riêng Bricky.</b> Kéo từng rate +2%/tháng, xem cái nào đẩy DAU mạnh nhất. ĐỪNG copy con số của Duolingo.</li>
+  <li><b>Gán một team sở hữu North Star đó</b> (giả thuyết: CURR). Một team — một transition rate.</li>
+  <li><b>Theo dõi đường cong tới D60–D90+</b> và bucket Resurrected để THẤY smile (đa số dừng ở D30 nên không thấy).</li>
+  <li><b>Đề phòng Goodhart:</b> đo CURR theo segment, kèm số tuyệt đối nhóm core — để mở rộng target không làm méo chỉ số (xem ghi chú scale-robustness).</li>
+  <li><b>Nối vào cổng S2 Retention:</b> CURR ổn định + đường cong plateau &gt; 0 chính là điều kiện pass S2.</li>
+</ol>
+
+<footer>
+Nguồn: <a href="https://blog.duolingo.com/growth-model-duolingo/">Duolingo blog — Meaningful Metrics / Growth Model</a> ·
+<a href="https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth">Jorge Mazal (cựu CPO Duolingo) — How Duolingo reignited user growth</a> ·
+<a href="https://medium.com/@geeumk/adapting-duolingos-growth-model-to-different-frequency-usage-patterns-c270d5d8feb5">Adapting the growth model to non-daily frequency</a>.
+Số trong ví dụ là minh hoạ — calibrate theo dữ liệu thật của Bricky.
+</footer>
+
+</div></body></html>

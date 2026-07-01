@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bricky — Growth Dashboard</title>
+<style>
+:root{--bg:#0f1419;--panel:#161d26;--panel2:#1c2530;--line:#2a3543;--ink:#e8edf2;
+ --muted:#8b97a6;--faint:#5b6675;--good:#34d399;--amber:#fbbf24;--orange:#fb923c;--red:#ef4444;--blue:#3b82f6;--chip:#222c38}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 90px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.3px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;
+ background:rgba(59,130,246,.2);color:#93c5fd;letter-spacing:.04em;vertical-align:middle;margin-left:8px}
+p.sub{color:var(--muted);margin:6px 0 20px;max-width:880px;font-size:14px}
+h2{font-size:12.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:34px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.controls{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:6px}
+.controls label{font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.controls .seg{display:flex;gap:6px}
+.controls button{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 11px;font-size:12.5px;cursor:pointer}
+.controls button.on{background:rgba(59,130,246,.22);border-color:#3b82f6;color:#bfdbfe}
+input[type=checkbox]{accent-color:#3b82f6;width:15px;height:15px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:920px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:13px;padding:14px 16px}
+.kpi .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-top:3px}
+.kpi .sub2{font-size:12px;color:var(--faint);margin-top:2px}
+.kpi .delta{font-size:12px;font-weight:700}
+.kpi.star{border-color:#20382c;background:linear-gradient(180deg,#15211b,#161d26)}
+.up{color:var(--good)}.down{color:var(--red)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:6px}
+.panel h3{margin:0 0 2px;font-size:15px}
+.panel .desc{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:920px){.grid2{grid-template-columns:1fr}}
+svg.chart{width:100%;display:block;overflow:visible}
+.tip{position:fixed;pointer-events:none;background:#0b1117;border:1px solid var(--line);border-radius:8px;
+ padding:8px 10px;font-size:12px;color:var(--ink);box-shadow:0 6px 22px rgba(0,0,0,.5);z-index:50;opacity:0;transition:opacity .08s;max-width:260px}
+.tip b{color:#fff}.tip .row{display:flex;justify-content:space-between;gap:14px}
+.tip .row i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--faint);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pip{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:7px;vertical-align:middle}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.simrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.simrow input[type=range]{width:240px;accent-color:#34d399}
+.bignum{font-size:22px;font-weight:800}
+.warn{background:rgba(251,191,36,.08);border:1px solid #3a3318;border-radius:10px;padding:10px 13px;color:#fcd34d;font-size:12.5px;margin-top:10px}
+#err{background:rgba(239,68,68,.1);border:1px solid #5a2222;color:#fca5a5;padding:14px 16px;border-radius:10px;display:none;margin-top:14px}
+footer{margin-top:42px;color:var(--faint);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+.loading{color:var(--muted);font-size:14px;padding:40px 0;text-align:center}
+</style></head>
+<body><div class="wrap">
+
+<h1>Bricky — Growth Dashboard <span class="tag">7-STATE MODEL · CURR/NURR</span></h1>
+<p class="sub">Phân mỗi user mỗi ngày vào đúng 1 trong 7 trạng thái MECE (New · Current · Reactivated · Resurrected · At-risk WAU · At-risk MAU · Dormant) từ
+<span class="mono">daily_stats.json</span> + <span class="mono">users.json</span>, rồi đo DAU và các transition rate (CURR ★, NURR, RURR, SURR, reactivation, resurrection).
+Active day = <span class="mono">sentence_count &gt; 0</span>. Tính toàn bộ trong trình duyệt.</p>
+
+<div id="err"></div>
+<div id="app"><div class="loading">Đang tải &amp; tính toán dữ liệu…</div></div>
+
+<div class="tip" id="tip"></div>
+
+<footer>
+Mô hình theo <a href="Bricky-Growth-Model.html" style="color:var(--muted)">Bricky-Growth-Model.html</a> (khung Growth Model của Duolingo).
+Ngưỡng gap thống nhất: 1–6d = Current/WAU · 7–29d = Reactivated/MAU · ≥30d = Resurrected/Dormant.
+Số liệu tính trực tiếp từ data thật — không hard-code.
+</footer>
+</div>
+
+<script>
+"use strict";
+const DAY=86400000;
+const C={New:'#60a5fa',Current:'#34d399',Reactivated:'#fbbf24',Resurrected:'#fb923c',
+ WAU:'#a78bfa',MAU:'#f472b6',Dormant:'#ef4444',Never:'#475569'};
+// state codes
+const S={NOTREG:0,NEVER:1,New:2,Current:3,Reactivated:4,Resurrected:5,WAU:6,MAU:7,Dormant:8};
+const ACTIVE=new Set([S.New,S.Current,S.Reactivated,S.Resurrected]);
+const CODE_NAME={2:'New',3:'Current',4:'Reactivated',5:'Resurrected',6:'WAU',7:'MAU',8:'Dormant',1:'Never'};
+
+function parseDay(s){ // 'YYYY-MM-DD...' -> UTC ms at midnight
+  return Date.UTC(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10));
+}
+function fmtDate(ms){const d=new Date(ms);return d.toISOString().slice(0,10);}
+function fmtShort(ms){const d=new Date(ms);return (d.getUTCMonth()+1)+'/'+d.getUTCDate();}
+function pct(x){return x==null?'—':(x*100).toFixed(1)+'%';}
+function num(n){return n.toLocaleString('en-US');}
+
+async function load(name){
+  const r=await fetch('data/'+name);
+  if(!r.ok) throw new Error('Không tải được data/'+name+' (HTTP '+r.status+'). Hãy chạy: python3 -m http.server rồi mở qua http://localhost:...');
+  return r.json();
+}
+
+function build(users, ds){
+  // ---- map users ----
+  const idxOf=new Map(); const regDay=[]; let N=0;
+  let day0=Infinity, dayN=-Infinity;
+  for(const u of users){ const r=parseDay(u.created_at); if(r<day0)day0=r; }
+  for(const r of ds){ const d=parseDay(r.date); if(d<day0)day0=d; if(d>dayN)dayN=d; }
+  for(const u of users){
+    if(idxOf.has(u.id)) continue;
+    idxOf.set(u.id, N);
+    regDay[N]=Math.round((parseDay(u.created_at)-day0)/DAY);
+    N++;
+  }
+  const D=Math.round((dayN-day0)/DAY)+1; // number of days
+  // ---- active days per user ----
+  const activeDays=Array.from({length:N},()=>[]);
+  let skipped=0;
+  for(const r of ds){
+    const sc=parseInt(r.sentence_count,10);
+    if(!(sc>0)) continue;
+    const idx=idxOf.get(r.user_id);
+    if(idx===undefined){skipped++;continue;} // active row for unknown user
+    activeDays[idx].push(Math.round((parseDay(r.date)-day0)/DAY));
+  }
+  for(const a of activeDays) a.sort((x,y)=>x-y);
+
+  // ---- state matrix: state[d] = Int8Array(N) ----
+  const state=Array.from({length:D},()=>new Int8Array(N));
+  for(let i=0;i<N;i++){
+    const a=activeDays[i]; const reg=Math.max(0,regDay[i]);
+    if(a.length===0){ for(let d=reg;d<D;d++) state[d][i]=S.NEVER; continue; }
+    const first=a[0]; let ai=0, last=-1;
+    for(let d=reg;d<D;d++){
+      const isAct = (ai<a.length && a[ai]===d);
+      let code;
+      if(d<first){ code=S.NEVER; }
+      else if(isAct){
+        if(d===first) code=S.New;
+        else{ const g=d-last; code = g<=6?S.Current : g<=29?S.Reactivated : S.Resurrected; }
+      } else {
+        const g=d-last; code = g<=6?S.WAU : g<=29?S.MAU : S.Dormant;
+      }
+      state[d][i]=code;
+      if(isAct){ last=d; ai++; }
+    }
+  }
+
+  // ---- per-day counts ----
+  const days=[]; for(let d=0;d<D;d++) days.push(day0+d*DAY);
+  const cnt={}; for(const k of ['New','Current','Reactivated','Resurrected','WAU','MAU','Dormant','Never']) cnt[k]=new Array(D).fill(0);
+  const DAU=new Array(D).fill(0); const regBase=new Array(D).fill(0);
+  for(let d=0;d<D;d++){
+    const col=state[d];
+    for(let i=0;i<N;i++){
+      const c=col[i]; if(c===S.NOTREG) continue;
+      regBase[d]++;
+      cnt[CODE_NAME[c]][d]++;
+      if(ACTIVE.has(c)) DAU[d]++;
+    }
+  }
+
+  // ---- transitions (d-1 -> d) ----
+  const rates={CURR:[],NURR:[],RURR:[],SURR:[],react:[],resurr:[]};
+  rates.CURR[0]=rates.NURR[0]=rates.RURR[0]=rates.SURR[0]=rates.react[0]=rates.resurr[0]=null;
+  for(let d=1;d<D;d++){
+    const p=state[d-1], c=state[d];
+    let curD=0,curN=0, nuD=0,nuN=0, ruD=0,ruN=0, suD=0,suN=0, mauPrev=0, dorPrev=0, reactNow=0, resurrNow=0;
+    for(let i=0;i<N;i++){
+      const pv=p[i]; const cv=c[i]; const act=ACTIVE.has(cv);
+      if(pv===S.Current){curD++; if(act)curN++;}
+      else if(pv===S.New){nuD++; if(act)nuN++;}
+      else if(pv===S.Reactivated){ruD++; if(act)ruN++;}
+      else if(pv===S.Resurrected){suD++; if(act)suN++;}
+      if(pv===S.MAU)mauPrev++; if(pv===S.Dormant)dorPrev++;
+      if(cv===S.Reactivated)reactNow++; if(cv===S.Resurrected)resurrNow++;
+    }
+    rates.CURR[d]=curD?curN/curD:null;
+    rates.NURR[d]=nuD?nuN/nuD:null;
+    rates.RURR[d]=ruD?ruN/ruD:null;
+    rates.SURR[d]=suD?suN/suD:null;
+    rates.react[d]=mauPrev?reactNow/mauPrev:null;
+    rates.resurr[d]=dorPrev?resurrNow/dorPrev:null;
+  }
+
+  // ---- registration-cohort retention (Dk = active exactly k days after reg) ----
+  const maxK=60;
+  const retNum=new Array(maxK+1).fill(0), retDen=new Array(maxK+1).fill(0);
+  for(let i=0;i<N;i++){
+    const reg=regDay[i]; if(reg<0) continue;
+    const aset=new Set(activeDays[i]);
+    for(let k=0;k<=maxK;k++){
+      const d=reg+k; if(d>=D) break; // not enough observation window
+      retDen[k]++; if(aset.has(d)) retNum[k]++;
+    }
+  }
+  const retention=retNum.map((n,k)=>retDen[k]?n/retDen[k]:null);
+
+  const neverActive = activeDays.filter(a=>a.length===0).length;
+  return {N,D,days,cnt,DAU,regBase,rates,retention,retDen,neverActive,skipped,state,day0};
+}
+
+// ===== charts =====
+const tip=document.getElementById('tip');
+function showTip(html,x,y){tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.min(x+14,innerWidth-tip.offsetWidth-10)+'px';tip.style.top=(y+14)+'px';}
+function hideTip(){tip.style.opacity=0;}
+
+function ns(t){return document.createElementNS('http://www.w3.org/2000/svg',t);}
+function svgEl(w,h){const s=ns('svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('class','chart');s.setAttribute('preserveAspectRatio','none');s.style.height=h+'px';return s;}
+
+const M={l:46,r:14,t:12,b:26};
+function xScale(i,D,w){return M.l+(D<=1?0:(w-M.l-M.r)*i/(D-1));}
+function yScale(v,max,h){return h-M.b-(max<=0?0:(h-M.t-M.b)*v/max);}
+
+function gridY(s,max,w,h,fmt){
+  const ticks=5;
+  for(let t=0;t<=ticks;t++){
+    const v=max*t/ticks, y=yScale(v,max,h);
+    const ln=ns('line');ln.setAttribute('x1',M.l);ln.setAttribute('x2',w-M.r);ln.setAttribute('y1',y);ln.setAttribute('y2',y);
+    ln.setAttribute('stroke','#222c38');s.appendChild(ln);
+    const tx=ns('text');tx.setAttribute('x',M.l-6);tx.setAttribute('y',y+3);tx.setAttribute('text-anchor','end');
+    tx.setAttribute('fill','#5b6675');tx.setAttribute('font-size','10');tx.textContent=fmt(v);s.appendChild(tx);
+  }
+}
+function xLabels(s,days,w,h){
+  const D=days.length, step=Math.max(1,Math.ceil(D/8));
+  for(let i=0;i<D;i+=step){
+    const x=xScale(i,D,w);
+    const tx=ns('text');tx.setAttribute('x',x);tx.setAttribute('y',h-8);tx.setAttribute('text-anchor','middle');
+    tx.setAttribute('fill','#5b6675');tx.setAttribute('font-size','10');tx.textContent=fmtShort(days[i]);s.appendChild(tx);
+  }
+}
+
+function stackedArea(host,days,series){ // series:[{name,color,data[]}]
+  const w=1100,h=300,D=days.length;
+  const totals=days.map((_,i)=>series.reduce((a,s)=>a+s.data[i],0));
+  const max=Math.max(1,...totals);
+  const s=svgEl(w,h); gridY(s,max,w,h,v=>num(Math.round(v))); xLabels(s,days,w,h);
+  let cum=new Array(D).fill(0);
+  for(const ser of series){
+    let top=[],bot=[];
+    for(let i=0;i<D;i++){const b=cum[i],t=cum[i]+ser.data[i];bot.push([xScale(i,D,w),yScale(b,max,h)]);top.push([xScale(i,D,w),yScale(t,max,h)]);cum[i]=t;}
+    let d='M'+top.map(p=>p[0]+','+p[1]).join(' L ')+' L '+bot.reverse().map(p=>p[0]+','+p[1]).join(' L ')+' Z';
+    const path=ns('path');path.setAttribute('d',d);path.setAttribute('fill',ser.color);path.setAttribute('fill-opacity','.78');path.setAttribute('stroke',ser.color);path.setAttribute('stroke-opacity','.9');s.appendChild(path);
+  }
+  attachHover(s,host,days,w,h,(i)=>{
+    let rows=series.map(ser=>`<div class="row"><span><i style="background:${ser.color}"></i>${ser.name}</span><b>${num(ser.data[i])}</b></div>`).reverse().join('');
+    return `<b>${fmtDate(days[i])}</b><div class="row"><span>DAU</span><b>${num(totals[i])}</b></div>${rows}`;
+  });
+  host.appendChild(s);
+}
+
+function multiLine(host,days,series,opts){ // series:[{name,color,data[](null gaps)}]
+  opts=opts||{}; const w=1100,h=opts.h||280,D=days.length;
+  let max=opts.max||0; if(!max){for(const ser of series)for(const v of ser.data) if(v!=null&&v>max)max=v;} max=max||1;
+  const fmt=opts.fmt||(v=>num(Math.round(v)));
+  const s=svgEl(w,h); gridY(s,max,w,h,fmt); xLabels(s,days,w,h);
+  for(const ser of series){
+    let dstr='',pen=false;
+    for(let i=0;i<D;i++){const v=ser.data[i]; if(v==null){pen=false;continue;} const x=xScale(i,D,w),y=yScale(v,max,h); dstr+=(pen?' L ':' M ')+x+','+y; pen=true;}
+    const p=ns('path');p.setAttribute('d',dstr);p.setAttribute('fill','none');p.setAttribute('stroke',ser.color);p.setAttribute('stroke-width','2');p.setAttribute('stroke-linejoin','round');s.appendChild(p);
+  }
+  attachHover(s,host,days,w,h,(i)=>{
+    let rows=series.map(ser=>`<div class="row"><span><i style="background:${ser.color}"></i>${ser.name}</span><b>${ser.data[i]==null?'—':fmt(ser.data[i])}</b></div>`).join('');
+    return `<b>${fmtDate(days[i])}</b>${rows}`;
+  });
+  host.appendChild(s);
+}
+
+function attachHover(s,host,days,w,h,htmlFn){
+  const D=days.length;
+  const vline=ns('line');vline.setAttribute('y1',M.t);vline.setAttribute('y2',h-M.b);vline.setAttribute('stroke','#e8edf2');vline.setAttribute('stroke-opacity','.35');vline.setAttribute('stroke-dasharray','3 3');vline.style.opacity=0;s.appendChild(vline);
+  const rect=ns('rect');rect.setAttribute('x',0);rect.setAttribute('y',0);rect.setAttribute('width',w);rect.setAttribute('height',h);rect.setAttribute('fill','transparent');s.appendChild(rect);
+  rect.addEventListener('mousemove',e=>{
+    const r=s.getBoundingClientRect(); const px=(e.clientX-r.left)/r.width*w;
+    let i=Math.round((px-M.l)/((w-M.l-M.r)/(D-1))); i=Math.max(0,Math.min(D-1,i));
+    vline.setAttribute('x1',xScale(i,D,w));vline.setAttribute('x2',xScale(i,D,w));vline.style.opacity=1;
+    showTip(htmlFn(i),e.clientX,e.clientY);
+  });
+  rect.addEventListener('mouseleave',()=>{vline.style.opacity=0;hideTip();});
+}
+
+function smooth(arr,win){ // centered MA over non-null
+  if(!win||win<=1) return arr.slice();
+  const half=(win-1)/2, out=arr.slice();
+  for(let i=0;i<arr.length;i++){
+    let s=0,n=0; for(let j=Math.max(0,i-half);j<=Math.min(arr.length-1,i+half);j++){if(arr[j]!=null){s+=arr[j];n++;}}
+    out[i]=n?s/n:null;
+  }
+  return out;
+}
+
+// ===== render =====
+let DATA, viewStart=0, smoothOn=true, selDay=0;
+
+function slice(arr){return arr.slice(viewStart);}
+function render(){
+  const D=DATA.D, sd=DATA.days;
+  const app=document.getElementById('app'); app.innerHTML='';
+  const days=slice(sd);
+  const off=viewStart;
+  const last=D-1;
+  function kpi(cls,lab,val,sub,delta){
+    return `<div class="kpi ${cls}"><div class="lab">${lab}</div><div class="val">${val}</div>
+      <div class="sub2">${sub} ${delta||''}</div></div>`;
+  }
+  function deltaRel(now,prev){if(now==null||prev==null||prev===0)return '';const dd=(now-prev)/Math.abs(prev)*100;return `<span class="${dd>=0?'up':'down'}">${dd>=0?'▲':'▼'}${Math.abs(dd).toFixed(1)}%</span>`;}
+  function deltaPP(now,prev){if(now==null||prev==null)return '';const dd=(now-prev)*100;return `<span class="${dd>=0?'up':'down'}">${dd>=0?'▲':'▼'}${Math.abs(dd).toFixed(1)}pp</span>`;}
+  function renderKPIs(){
+    const d=selDay, pd=d-1, R=DATA.rates;
+    const dau=DATA.DAU[d], dauP=pd>=0?DATA.DAU[pd]:null;
+    const curr=R.CURR[d], nurr=R.NURR[d], resr=R.resurr[d];
+    const never=DATA.cnt.Never[d];
+    const neverPctNow=DATA.regBase[d]?never/DATA.regBase[d]*100:0;
+    document.getElementById('kpis').innerHTML=
+      kpi('','DAU',num(dau),fmtDate(sd[d]),deltaRel(dau,dauP))+
+      kpi('star','CURR ★',pct(curr),'core giữ vs hôm trước',(curr==null?'':`<span class="${(1-curr)<0.5?'up':'down'}">1−CURR=${pct(1-curr)}</span> `)+deltaPP(curr,pd>=1?R.CURR[pd]:null))+
+      kpi('','NURR',pct(nurr),'tân binh quay lại',deltaPP(nurr,pd>=1?R.NURR[pd]:null))+
+      kpi('','Resurrection',pct(resr),'Dormant sống lại',deltaPP(resr,pd>=1?R.resurr[pd]:null))+
+      kpi('','Đăng ký chưa active',num(never),neverPctNow.toFixed(1)+'% base',deltaRel(never,pd>=0?DATA.cnt.Never[pd]:null));
+  }
+  function updateSel(d){d=Math.max(0,Math.min(D-1,d));selDay=d;
+    const dp=document.getElementById('dayPick');if(dp)dp.value=fmtDate(sd[d]);
+    const sr=document.getElementById('snapRange');if(sr)sr.value=d;
+    renderKPIs(); drawSnap();
+  }
+  app.insertAdjacentHTML('beforeend','<div class="kpis" id="kpis"></div>');
+  renderKPIs();
+
+  // ---- controls ----
+  app.insertAdjacentHTML('beforeend',`<div class="controls">
+    <label>Ngày (KPI so vs hôm trước):
+      <input type="date" id="dayPick" min="${fmtDate(sd[0])}" max="${fmtDate(sd[last])}" value="${fmtDate(sd[selDay])}"></label>
+    <span class="seg"><button id="dPrev">◀ hôm trước</button><button id="dNext">hôm sau ▶</button></span>
+    <label>Khoảng biểu đồ:
+      <span class="seg" id="rangeSeg">
+        <button data-r="30">30d</button><button data-r="60">60d</button>
+        <button data-r="90">90d</button><button data-r="0">Tất cả</button>
+      </span></label>
+    <label><input type="checkbox" id="smoothCb" ${smoothOn?'checked':''}> Làm mượt rate (7-day MA)</label>
+  </div>`);
+  document.getElementById('dayPick').onchange=e=>updateSel(Math.round((parseDay(e.target.value)-DATA.day0)/DAY));
+  document.getElementById('dPrev').onclick=()=>updateSel(selDay-1);
+  document.getElementById('dNext').onclick=()=>updateSel(selDay+1);
+  document.querySelectorAll('#rangeSeg button').forEach(b=>{
+    const r=+b.dataset.r; const cur=D-viewStart;
+    if((r===0&&viewStart===0)||(r!==0&&cur===r)) b.classList.add('on');
+    b.onclick=()=>{viewStart=r===0?0:Math.max(0,D-r);render();};
+  });
+  document.getElementById('smoothCb').onchange=e=>{smoothOn=e.target.checked;render();};
+
+  // ---- DAU stacked ----
+  const p1=document.createElement('div');p1.className='panel';
+  p1.innerHTML=`<h3>DAU mổ theo 4 ô active</h3><p class="desc">DAU = New + Current + Reactivated + Resurrected. Diện tích từng màu = đóng góp của mỗi nhóm.</p>`;
+  app.appendChild(p1);
+  stackedArea(p1,days,[
+    {name:'Current',color:C.Current,data:slice(DATA.cnt.Current)},
+    {name:'New',color:C.New,data:slice(DATA.cnt.New)},
+    {name:'Reactivated',color:C.Reactivated,data:slice(DATA.cnt.Reactivated)},
+    {name:'Resurrected',color:C.Resurrected,data:slice(DATA.cnt.Resurrected)},
+  ]);
+  p1.insertAdjacentHTML('beforeend',legendHtml([['Current',C.Current],['New',C.New],['Reactivated',C.Reactivated],['Resurrected',C.Resurrected]]));
+
+  // ---- rates ----
+  const p2=document.createElement('div');p2.className='panel';
+  p2.innerHTML=`<h3>Transition rates — North Star CURR ★</h3><p class="desc">% mỗi nhóm hôm qua còn active hôm nay. Mẫu số nhỏ → đường gãy, bật làm mượt để thấy xu hướng.</p>`;
+  app.appendChild(p2);
+  const sm=v=>smoothOn?smooth(v,7):v;
+  multiLine(p2,days,[
+    {name:'CURR',color:C.Current,data:slice(sm(DATA.rates.CURR))},
+    {name:'NURR',color:C.New,data:slice(sm(DATA.rates.NURR))},
+    {name:'RURR',color:C.Reactivated,data:slice(sm(DATA.rates.RURR))},
+    {name:'SURR',color:C.Resurrected,data:slice(sm(DATA.rates.SURR))},
+  ],{fmt:pct,max:1});
+  p2.insertAdjacentHTML('beforeend',legendHtml([['CURR',C.Current],['NURR',C.New],['RURR',C.Reactivated],['SURR',C.Resurrected]]));
+
+  // ---- reactivation / resurrection + retention ----
+  const g=document.createElement('div');g.className='grid2';app.appendChild(g);
+  const p3=document.createElement('div');p3.className='panel';
+  p3.innerHTML=`<h3>Reactivation &amp; Resurrection rate</h3><p class="desc">% nhóm nguội (MAU) / chết (Dormant) hôm qua được kéo trở lại hôm nay — động cơ "smile".</p>`;
+  g.appendChild(p3);
+  multiLine(p3,days,[
+    {name:'Reactivation',color:C.MAU,data:slice(sm(DATA.rates.react))},
+    {name:'Resurrection',color:C.Dormant,data:slice(sm(DATA.rates.resurr))},
+  ],{fmt:pct,h:240});
+  p3.insertAdjacentHTML('beforeend',legendHtml([['Reactivation (←MAU)',C.MAU],['Resurrection (←Dormant)',C.Dormant]]));
+
+  const p4=document.createElement('div');p4.className='panel';
+  p4.innerHTML=`<h3>Retention curve (cohort theo ngày đăng ký)</h3><p class="desc">Dk = % user active đúng k ngày sau khi đăng ký, trung bình mọi cohort đủ cửa sổ quan sát. Tìm "smile" / plateau &gt; 0.</p>`;
+  g.appendChild(p4);
+  const rdays=DATA.retention.map((_,k)=>k); // x = day-k
+  // build a pseudo-days array for x labels = D0..Dk
+  const retSvgHost=p4;
+  retentionChart(retSvgHost,DATA.retention,DATA.retDen);
+
+  // ---- 7-state snapshot ----
+  const p5=document.createElement('div');p5.className='panel';
+  p5.innerHTML=`<h3>Snapshot 7 ô (MECE) — <span class="mono" id="snapLbl"></span></h3>
+    <p class="desc">Mỗi user đã đăng ký rơi đúng 1 ô. Cột Δ = thay đổi so với hôm trước. Kéo thanh hoặc chọn ngày ở trên.</p>
+    <input type="range" id="snapRange" min="0" max="${last}" value="${selDay}" style="width:100%;accent-color:#3b82f6">
+    <table id="snapTbl"></table>`;
+  app.appendChild(p5);
+  document.getElementById('snapRange').oninput=e=>updateSel(+e.target.value);
+  drawSnap();
+  function drawSnap(){
+    const d=selDay, pd=d-1;
+    document.getElementById('snapLbl').textContent=fmtDate(sd[d]);
+    const order=['New','Current','Reactivated','Resurrected','WAU','MAU','Dormant','Never'];
+    const labels={New:'New',Current:'Current (core)',Reactivated:'Reactivated',Resurrected:'Resurrected',WAU:'At-risk WAU',MAU:'At-risk MAU',Dormant:'Dormant',Never:'Đăng ký chưa active'};
+    const base=DATA.regBase[d]||1;
+    const dcell=delta=>{if(delta==null)return '<td class="num mono" style="color:var(--faint)">—</td>';const cls=delta>0?'up':delta<0?'down':'';const sign=delta>0?'+':'';return `<td class="num mono ${cls}">${sign}${num(delta)}</td>`;};
+    let rows=order.map(k=>{const v=DATA.cnt[k][d];const dv=pd>=0?v-DATA.cnt[k][pd]:null;
+      return `<tr><td><span class="pip" style="background:${C[k]}"></span>${labels[k]}</td>
+        <td class="num mono">${num(v)}</td>${dcell(dv)}<td class="num mono" style="color:var(--muted)">${(v/base*100).toFixed(1)}%</td></tr>`;}).join('');
+    const dauDv=pd>=0?DATA.DAU[d]-DATA.DAU[pd]:null;
+    document.getElementById('snapTbl').innerHTML=`<tr><th>Trạng thái</th><th class="num">User</th><th class="num">Δ vs hôm trước</th><th class="num">% base</th></tr>${rows}
+      <tr><td><b>DAU (4 ô active)</b></td><td class="num mono"><b>${num(DATA.DAU[d])}</b></td>${dcell(dauDv)}<td class="num mono">—</td></tr>
+      <tr><td style="color:var(--faint)">Base (đã đăng ký tới ngày này)</td><td class="num mono" style="color:var(--faint)">${num(DATA.regBase[d])}</td><td class="num mono" style="color:var(--faint)">—</td><td class="num mono" style="color:var(--faint)">100%</td></tr>`;
+  }
+
+  // ---- sensitivity sim ----
+  const p6=document.createElement('div');p6.className='panel';
+  app.appendChild(p6); renderSim(p6);
+
+  // ---- data note ----
+  app.insertAdjacentHTML('beforeend',`<div class="warn">
+    Dữ liệu: ${num(DATA.N)} user · ${DATA.D} ngày (${fmtDate(sd[0])} → ${fmtDate(sd[last])}) ·
+    ${num(DATA.neverActive)} user (${(DATA.neverActive/DATA.N*100).toFixed(1)}%) chưa từng active${DATA.skipped?` · ${DATA.skipped} active-row thuộc user không có trong users.json (bỏ qua)`:''}.
+    Phần lớn user chỉ có 1 active-day ⇒ retention thấp là thực tế của data, không phải lỗi tính.
+  </div>`);
+}
+
+function legendHtml(items){return `<div class="legend">${items.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`;}
+
+function retentionChart(host,ret,den){
+  const w=1100,h=240; const K=ret.length;
+  const s=svgEl(w,h); gridY(s,1,w,h,pct);
+  // x labels D0..Dmax
+  const step=Math.max(1,Math.ceil(K/10));
+  for(let k=0;k<K;k+=step){const x=xScale(k,K,w);const tx=ns('text');tx.setAttribute('x',x);tx.setAttribute('y',h-8);tx.setAttribute('text-anchor','middle');tx.setAttribute('fill','#5b6675');tx.setAttribute('font-size','10');tx.textContent='D'+k;s.appendChild(tx);}
+  let dstr='',pen=false;
+  for(let k=0;k<K;k++){const v=ret[k];if(v==null){pen=false;continue;}const x=xScale(k,K,w),y=yScale(v,1,h);dstr+=(pen?' L ':' M ')+x+','+y;pen=true;}
+  const p=ns('path');p.setAttribute('d',dstr);p.setAttribute('fill','none');p.setAttribute('stroke',C.Current);p.setAttribute('stroke-width','2');s.appendChild(p);
+  attachHover(s,host,ret.map((_,k)=>k),w,h,(k)=>`<b>D${k}</b><div class="row"><span>Retention</span><b>${pct(ret[k])}</b></div><div class="row"><span>cohort n</span><b>${num(den[k]||0)}</b></div>`);
+  host.appendChild(s);
+}
+
+function renderSim(host){
+  const D=DATA.D, last=D-1;
+  // latest day-1 group sizes
+  const g={Current:DATA.cnt.Current[last-1]||0,New:DATA.cnt.New[last-1]||0,Reactivated:DATA.cnt.Reactivated[last-1]||0,Resurrected:DATA.cnt.Resurrected[last-1]||0};
+  const r={CURR:DATA.rates.CURR[last],NURR:DATA.rates.NURR[last],RURR:DATA.rates.RURR[last],SURR:DATA.rates.SURR[last]};
+  for(const k in r) if(r[k]==null) r[k]=0;
+  host.innerHTML=`<h3>Sensitivity — đòn bẩy CURR</h3>
+    <p class="desc">Cascade: Current_t = CURR·Current_{t−1} + NURR·New_{t−1} + RURR·React_{t−1} + SURR·Resurr_{t−1}. Kéo CURR xem Current_t (lõi ngày mai) đổi thế nào.</p>
+    <div class="simrow">
+      <span>CURR: <b id="simCurr" class="mono"></b></span>
+      <input type="range" id="simRange" min="0" max="100" step="1">
+      <span id="simOut"></span>
+    </div>
+    <div class="desc" style="margin-top:8px">Nền (ngày ${fmtDate(DATA.days[last-1])}): Current ${num(g.Current)} · New ${num(g.New)} · React ${num(g.Reactivated)} · Resurr ${num(g.Resurrected)}.</div>`;
+  const baseCurr=r.CURR; const range=document.getElementById('simRange');
+  range.value=Math.round(baseCurr*100);
+  function calc(curr){return curr*g.Current + r.NURR*g.New + r.RURR*g.Reactivated + r.SURR*g.Resurrected;}
+  const base=calc(baseCurr);
+  function upd(){
+    const c=+range.value/100; const v=calc(c); const delta=base?((v-base)/base*100):0;
+    document.getElementById('simCurr').textContent=(c*100).toFixed(0)+'%';
+    document.getElementById('simOut').innerHTML=`→ Current<sub>t</sub> = <span class="bignum mono">${num(Math.round(v))}</span>
+      <span class="${delta>=0?'up':'down'}" style="font-weight:700">(${delta>=0?'+':''}${delta.toFixed(1)}% vs CURR hiện tại ${(baseCurr*100).toFixed(1)}%)</span>`;
+  }
+  range.oninput=upd; upd();
+}
+
+(async function(){
+  try{
+    const [users,ds]=await Promise.all([load('users.json'),load('daily_stats.json')]);
+    DATA=build(users,ds);
+    viewStart=Math.max(0,DATA.D-90); selDay=DATA.D-1;
+    render();
+  }catch(e){
+    document.getElementById('app').innerHTML='';
+    const el=document.getElementById('err'); el.style.display='block';
+    el.innerHTML='<b>Lỗi tải data.</b><br>'+e.message+'<br><br>Cách chạy đúng: <code class="mono">cd bricky-phantich &amp;&amp; python3 -m http.server 8080</code> rồi mở <code class="mono">http://localhost:8080/growth-dashboard.html</code>';
+    console.error(e);
+  }
+})();
+</script>
+</body></html>
